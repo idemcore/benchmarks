@@ -10,8 +10,8 @@
   "ratio_convention": "Relative speed of Idemcore versus the named baseline (end-to-end unless the field name says prefill or decode). Positive means Idemcore is faster; negative means the baseline is faster. Only relative percentages are published.",
   "measurement_rules": "Greedy decoding, 128 generated tokens per request.",
   "methodology_notes": {
-    "release": "v0.1.1",
-    "scope": "These notes were added in v0.1.1 to explain the output_sha256 convention, the shared Front 1 digest and the two verification tiers. No measurement, ratio, verdict or digest in this dataset changed relative to v0.1.0, and the v0.1.0 release stays intact.",
+    "release": "v0.1.2",
+    "scope": "These notes were added in v0.1.1 to explain the output_sha256 convention, the shared Front 1 digest and the two verification tiers. Release v0.1.2 adds the Front 3 TP invariance scope and the Front 1 baseline scope and single-point delta note. No measurement, ratio, verdict or digest in this dataset changed relative to v0.1.0 or v0.1.1, and the v0.1.0 and v0.1.1 releases stay intact.",
     "output_digest_convention": "Each output_sha256 is the SHA-256 of the list of 128 greedy output token IDs generated at B=1 (greedy decoding, 128 generated tokens per request, as stated in measurement_rules).",
     "front_1_shared_digest": {
       "shared_digest": "a9fd5ae5ef6c0494ae5fde8d63dca06bebd0defb8cc3bf9909d1faa36a703121",
@@ -45,6 +45,21 @@
           "130048": "097f0d5d53778e87b951d0d69a01a2d455539ebc41a868c62120b7b43df3a02c"
         }
       }
+    },
+    "front_3_tp_invariance_scope": {
+      "model": "Mixtral-8x7B-Instruct-v0.1",
+      "tensor_parallel_levels": [
+        "TP=1",
+        "TP=2",
+        "TP=4",
+        "TP=8"
+      ],
+      "explanation": "In Front 3, TP=1, TP=2, TP=4 and TP=8 use the same Mixtral-8x7B-Instruct-v0.1 checkpoint, the same prompt and the same hashing procedure, but each TP level is a distinct fixed GPU topology configuration. Front 3 demonstrates run-to-run determinism and batch invariance within each fixed TP configuration (B=1/4/8/32 bit-exact within the same TP) and does not claim cross-TP invariance across GPU counts. Differing output_sha256 values across TP=1, TP=2, TP=4 and TP=8 are therefore expected within the published scope, not a verification mismatch."
+    },
+    "front_1_baseline_scope": {
+      "baseline": "vLLM 0.33.0 FP8",
+      "hardware": "AMD Instinct MI300X",
+      "explanation": "Front 1 compares against the default vLLM FP8 configuration on AMD MI300X (excluding any separate vLLM deterministic-mode variant). Small throughput deltas (such as +0.07%) are point estimates (median of 3 repeats) without published confidence intervals."
     },
     "verification_tiers": {
       "tier_1_dataset_integrity": "Tier 1 - Dataset integrity (./verify.sh): offline verification of the published JSON, the SHA-256 manifest and the structural consistency of every front. It does not re-run GPU inference.",

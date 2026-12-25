@@ -13,8 +13,9 @@ Checks:
      70B (AMD MI300X <-> NVIDIA H200 SXM), including the documented 70B
      batch-scope caveat.
   5. Front 1 and Front 3 summary consistency.
-  6. methodology_notes (added in v0.1.1): structure, and agreement of every
-     digest quoted in the notes with the measured values in fronts.
+  6. methodology_notes (added in v0.1.1, extended in v0.1.2): structure, and
+     agreement of every digest quoted in the notes with the measured values in
+     fronts, plus the Front 3 TP scope and Front 1 baseline scope notes.
 
 Exit code 0 with "BENCHMARKS VERIFICATION: PASS", otherwise non-zero with
 "BENCHMARKS VERIFICATION: FAIL" and the exact errors.
@@ -28,8 +29,8 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SUMS = "SHA256SUMS.txt"
 DATA = "data/benchmarks-3-fronts-level-b.json"
-DATA_SHA256 = "4eb8f99a523f390ea8c76cae447b6178e770709ffcc95998453dde6abd06309f"
-DATA_BYTES = 30725
+DATA_SHA256 = "4697620226e450855d23c2a337023f70cdd92b4f4900d804a795b62d63f2c65c"
+DATA_BYTES = 32019
 SCHEMA = "idemcore.benchmarks.three-fronts.level-b.v1"
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -365,15 +366,16 @@ def check_front3(f):
 def check_methodology(d):
     n = d.get("methodology_notes") if isinstance(d, dict) else None
     if not isinstance(n, dict):
-        record("methodology_notes (v0.1.1)", False, "methodology_notes is missing or not an object")
+        record("methodology_notes (v0.1.2)", False, "methodology_notes is missing or not an object")
         return
     problems = []
     for key in ("release", "scope", "output_digest_convention", "front_1_shared_digest",
-                "front_2_contrast", "verification_tiers"):
+                "front_2_contrast", "front_3_tp_invariance_scope", "front_1_baseline_scope",
+                "verification_tiers"):
         if key not in n:
             problems.append(f"methodology_notes.{key} is missing")
-    if n.get("release") != "v0.1.1":
-        problems.append(f"methodology_notes.release is {n.get('release')!r}, expected 'v0.1.1'")
+    if n.get("release") != "v0.1.2":
+        problems.append(f"methodology_notes.release is {n.get('release')!r}, expected 'v0.1.2'")
     fronts = d.get("fronts")
     try:
         f1 = {r.get("model"): r.get("output_sha256") for r in fronts[0]["results"]}
@@ -402,14 +404,29 @@ def check_methodology(d):
             seen += list(measured.values())
         if shared in seen or len(set(seen)) != len(seen):
             problems.append("Front 2 digests are not all distinct from each other and from the shared Front 1 digest")
+        tp_scope = n["front_3_tp_invariance_scope"]
+        if tp_scope.get("tensor_parallel_levels") != ["TP=1", "TP=2", "TP=4", "TP=8"]:
+            problems.append("methodology_notes front_3_tp_invariance_scope.tensor_parallel_levels is unexpected")
+        if tp_scope.get("model") != fronts[2].get("model"):
+            problems.append("methodology_notes front_3_tp_invariance_scope.model differs from the Front 3 model")
+        if not isinstance(tp_scope.get("explanation"), str) or not tp_scope.get("explanation"):
+            problems.append("methodology_notes.front_3_tp_invariance_scope.explanation is missing")
+        f1_scope = n["front_1_baseline_scope"]
+        if f1_scope.get("baseline") != fronts[0].get("baseline"):
+            problems.append("methodology_notes front_1_baseline_scope.baseline differs from the Front 1 baseline")
+        quoted_delta = "+0.07%"
+        f1_deltas = [row.get("end_to_end_throughput_vs_baseline_pct")
+                     for res in fronts[0]["results"] for row in res.get("rows", [])]
+        if quoted_delta not in f1_deltas or quoted_delta not in str(f1_scope.get("explanation", "")):
+            problems.append("the Front 1 delta quoted in front_1_baseline_scope is not a measured Front 1 end-to-end value")
         tiers = n["verification_tiers"]
         for key in ("tier_1_dataset_integrity", "tier_2_independent_gpu_reproduction"):
             if not isinstance(tiers.get(key), str) or not tiers.get(key):
                 problems.append(f"methodology_notes.verification_tiers.{key} is missing")
     except Exception as exc:  # noqa: BLE001
         problems.append(f"unexpected methodology_notes structure: {exc!r}")
-    record("methodology_notes (v0.1.1)", not problems,
-           "release v0.1.1; shared Front 1 digest, Mixtral digest and all 9 Front 2 digests agree with the measured values; both verification tiers present"
+    record("methodology_notes (v0.1.2)", not problems,
+           "release v0.1.2; shared Front 1 digest, Mixtral digest and all 9 Front 2 digests agree with the measured values; Front 3 TP scope and Front 1 baseline scope notes present; both verification tiers present"
            if not problems else "; ".join(problems))
 
 

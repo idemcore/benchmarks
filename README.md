@@ -33,13 +33,25 @@ git clone https://github.com/idemcore/benchmarks.git && cd benchmarks && ./verif
 
 Requirements: a POSIX shell, `sha256sum` (or `shasum` on macOS) and Python 3. No network access and no third-party packages are needed.
 
-`verify.sh` runs `sha256sum -c SHA256SUMS.txt` and then `python3 verify_benchmarks.py`. The Python checker re-checks `SHA256SUMS.txt` with `hashlib`, confirms that the dataset matches its published SHA-256 (`4eb8f99a523f390ea8c76cae447b6178e770709ffcc95998453dde6abd06309f`, 30,725 bytes), validates the JSON structure and field formats, and prints one line per check. A successful run ends with:
+`verify.sh` runs `sha256sum -c SHA256SUMS.txt` and then `python3 verify_benchmarks.py`. The Python checker re-checks `SHA256SUMS.txt` with `hashlib`, confirms that the dataset matches its published SHA-256 (`4697620226e450855d23c2a337023f70cdd92b4f4900d804a795b62d63f2c65c`, 32,019 bytes), validates the JSON structure and field formats, and prints one line per check. A successful run ends with:
 
 ```
 BENCHMARKS VERIFICATION: PASS
 ```
 
 Any mismatch ends with `BENCHMARKS VERIFICATION: FAIL`, lists the exact errors, and exits with a non-zero status.
+
+## Methodology & Hash Scope (v0.1.2)
+
+Release v0.1.2 adds two scope notes to the top-level `methodology_notes` object of `data/benchmarks-3-fronts-level-b.json` and the two subsections below. No measurement, ratio, verdict, model entry or `output_sha256` value changed relative to v0.1.1 or v0.1.0. The v0.1.0 and v0.1.1 releases and their tags stay intact; the dataset published in v0.1.1 had SHA-256 `4eb8f99a523f390ea8c76cae447b6178e770709ffcc95998453dde6abd06309f` (30,725 bytes). The schema identifier stays `idemcore.benchmarks.three-fronts.level-b.v1`.
+
+### Front 3 TP invariance scope
+
+In Front 3, `TP=1`, `TP=2`, `TP=4` and `TP=8` use the same `Mixtral-8x7B-Instruct-v0.1` checkpoint, the same prompt and the same hashing procedure, but each TP level is a distinct fixed GPU topology configuration. Front 3 demonstrates run-to-run determinism and batch invariance within each fixed TP configuration (`B=1/4/8/32` bit-exact within the same `TP`) and does not claim cross-TP invariance across GPU counts. Differing `output_sha256` values across `TP=1`, `TP=2`, `TP=4` and `TP=8` are therefore expected within the published scope, not a verification mismatch.
+
+### Front 1 baseline scope and single-point delta
+
+Front 1 compares against the default vLLM FP8 configuration on AMD MI300X (excluding any separate vLLM deterministic-mode variant). Small throughput deltas (such as `+0.07%`) are point estimates (median of 3 repeats) without published confidence intervals.
 
 ## Methodology & Hash Scope (v0.1.1)
 
