@@ -1,0 +1,71 @@
+# Idemcore Benchmarks Verification
+
+Public Level-B verification dataset and offline SHA-256 verifier for the Idemcore benchmark results published at:
+
+- https://idemcore.net/benchmarks
+- https://idemcore.net/vi/benchmarks
+
+Related public verification repository: https://github.com/idemcore/flight-recorder
+
+## What this repository verifies
+
+`data/benchmarks-3-fronts-level-b.json` is the Level-B dataset behind the three benchmark fronts:
+
+1. **Front 1 - AMD MI300X batch-invariant serving.** Llama-3.1-8B-Instruct, Mixtral-8x7B-Instruct-v0.1 and Llama-3.3-70B-Instruct on AMD Instinct MI300X, compared with vLLM 0.33.0 FP8 on the same hardware.
+2. **Front 2 - 32K-128K long-context cross-vendor bit-exactness.** `NousResearch/Meta-Llama-3.1-8B-Instruct` on AWS NVIDIA L40S <-> AMD MI300X, and `meta-llama/Llama-3.3-70B-Instruct` on AMD MI300X <-> NVIDIA H200 SXM.
+3. **Front 3 - NVIDIA H200 Mixtral-8x7B single-GPU and multi-GPU (TP=2/4/8).** Single GPU compared with TRT-LLM 1.3.0 FP8 and SGLang FP8; multi-GPU compared with non-batch-invariant vLLM FP8.
+
+`./verify.sh` checks the integrity manifest, the dataset structure, and the internal consistency of every front, including each cross-vendor result in Front 2. It runs offline.
+
+## Level-B disclosure conventions
+
+- Speed is published as a **relative** percentage or ratio (`%` / `×`) of Idemcore versus the named baseline. A positive value means Idemcore is faster; a negative value means the baseline is faster.
+- Correctness and determinism are published as `PASS` / `FAIL`, batch-invariance results, bit-exactness verdicts, and SHA-256 digests of the generated outputs.
+- Measurement rules: greedy decoding, 128 generated output tokens per request.
+- Absolute throughput or timing figures are not part of Level B, and neither are core implementation details.
+- Baseline names identify the compared software and version. Results are reported as measured, in neutral terms.
+
+## Quick verification
+
+```sh
+git clone https://github.com/idemcore/benchmarks.git && cd benchmarks && ./verify.sh
+```
+
+Requirements: a POSIX shell, `sha256sum` (or `shasum` on macOS) and Python 3. No network access and no third-party packages are needed.
+
+`verify.sh` runs `sha256sum -c SHA256SUMS.txt` and then `python3 verify_benchmarks.py`. The Python checker re-checks `SHA256SUMS.txt` with `hashlib`, confirms that the dataset matches its published SHA-256 (`246f9415323075ba455f3ed2708954480a72020d3508696e7d20bd2c30c49bea`, 26,983 bytes), validates the JSON structure and field formats, and prints one line per check. A successful run ends with:
+
+```
+BENCHMARKS VERIFICATION: PASS
+```
+
+Any mismatch ends with `BENCHMARKS VERIFICATION: FAIL`, lists the exact errors, and exits with a non-zero status.
+
+## Front 2 cross-vendor scope
+
+Each Front 2 case publishes one `output_sha256` together with `identical_across_vendors`. The digest is the output produced on both vendors of the pair, and the verifier accepts a pair when that flag is `true`, the digest is well formed, and the declared `cross_vendor_bit_exact` count agrees with the cases.
+
+| Model | Vendor pair | Verified scope |
+| --- | --- | --- |
+| Llama-3.1-8B-Instruct | AWS NVIDIA L40S <-> AMD MI300X | 4/4 context lengths (32768, 65536, 98304, 130048) bit-exact across vendors; batch invariance 3/3 PASS |
+| Llama-3.3-70B-Instruct | AMD MI300X <-> NVIDIA H200 SXM | B=1: 5/5 context lengths (512, 32768, 65536, 98304, 130048) bit-exact across vendors; BI slot 0: 3/3 PASS (L512_B4, L32768_B4, L65536_B2) |
+
+**70B batch-scope caveat.** For Llama-3.3-70B-Instruct, the verified cross-vendor scope is the B=1 outputs (5/5 bit-exact, context lengths 512 to 130048) and slot 0 of each batch (3/3 PASS). The other sequences in the batch are identical across vendors at L512_B4, but the non-zero batch slots at the long contexts L32768_B4 and L65536_B2 are not yet uniform across vendors. The dataset records this in `all_sequences_identical_across_vendors` and in `scope_note`, and the verifier checks both.
+
+## Layout
+
+```
+data/
+  benchmarks-3-fronts-level-b.json   Level-B dataset for the three fronts
+SHA256SUMS.txt                      SHA-256 manifest of the dataset and the verifiers
+verify.sh                           Offline entry point
+verify_benchmarks.py                Python 3 standard-library checker
+README.md
+LICENSE
+```
+
+The layout is extensible. Later verified waves, for example cross-vendor mixture-of-experts datasets such as Mixtral-8x7B, gpt-oss-120b and qwen3.6-35b-a3b, can be added under `data/` together with the matching `SHA256SUMS.txt` entries and checker updates.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

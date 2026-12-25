@@ -1,0 +1,699 @@
+{
+  "schema": "idemcore.benchmarks.three-fronts.level-b.v1",
+  "disclosure_level": "B",
+  "pages": [
+    "/benchmarks",
+    "/vi/benchmarks"
+  ],
+  "product": "Idemcore",
+  "prepared_date": "2026-12-25",
+  "ratio_convention": "Relative speed of Idemcore versus the named baseline (end-to-end unless the field name says prefill or decode). Positive means Idemcore is faster; negative means the baseline is faster. Only relative percentages are published.",
+  "measurement_rules": "Greedy decoding, 128 generated tokens per request.",
+  "fronts": [
+    {
+      "front": 1,
+      "title": "AMD MI300X batch-invariant serving",
+      "hardware": "AMD Instinct MI300X",
+      "baseline": "vLLM 0.33.0 FP8",
+      "baseline_note": "Paired runs on the same AMD MI300X, median of 3 repeats.",
+      "results": [
+        {
+          "model": "Llama-3.1-8B-Instruct",
+          "date": "2026-12-23",
+          "prompt_tokens": 512,
+          "output_tokens": 128,
+          "checks_passed": "8/8",
+          "batch_invariance": "PASS",
+          "batch_sizes": [
+            1,
+            32,
+            64,
+            128,
+            256,
+            512,
+            1024,
+            2048
+          ],
+          "output_sha256": "a9fd5ae5ef6c0494ae5fde8d63dca06bebd0defb8cc3bf9909d1faa36a703121",
+          "baseline_batch_invariance": "FAIL",
+          "rows": [
+            {
+              "batch_size": 1,
+              "prefill_speed_vs_baseline_pct": "+52.91%",
+              "decode_throughput_vs_baseline_pct": "+3.91%",
+              "end_to_end_throughput_vs_baseline_pct": "+5.47%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 32,
+              "prefill_speed_vs_baseline_pct": "+3.70%",
+              "decode_throughput_vs_baseline_pct": "+5.48%",
+              "end_to_end_throughput_vs_baseline_pct": "+4.97%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 64,
+              "prefill_speed_vs_baseline_pct": "+3.23%",
+              "decode_throughput_vs_baseline_pct": "+2.80%",
+              "end_to_end_throughput_vs_baseline_pct": "+2.96%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 128,
+              "prefill_speed_vs_baseline_pct": "-0.13%",
+              "decode_throughput_vs_baseline_pct": "+1.56%",
+              "end_to_end_throughput_vs_baseline_pct": "+0.77%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 256,
+              "prefill_speed_vs_baseline_pct": "-1.08%",
+              "decode_throughput_vs_baseline_pct": "+1.40%",
+              "end_to_end_throughput_vs_baseline_pct": "+0.07%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 512,
+              "prefill_speed_vs_baseline_pct": "-1.29%",
+              "decode_throughput_vs_baseline_pct": "+6.01%",
+              "end_to_end_throughput_vs_baseline_pct": "+1.77%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 1024,
+              "prefill_speed_vs_baseline_pct": "-1.13%",
+              "decode_throughput_vs_baseline_pct": "+4.12%",
+              "end_to_end_throughput_vs_baseline_pct": "+0.99%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 2048,
+              "prefill_speed_vs_baseline_pct": "-1.37%",
+              "decode_throughput_vs_baseline_pct": "+2.31%",
+              "end_to_end_throughput_vs_baseline_pct": "+0.11%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            }
+          ]
+        },
+        {
+          "model": "Mixtral-8x7B-Instruct-v0.1",
+          "date": "2026-12-24",
+          "prompt_tokens": 512,
+          "output_tokens": 128,
+          "checks_passed": "15/15",
+          "batch_invariance": "5/5 PASS",
+          "batch_sizes": [
+            1,
+            256,
+            512,
+            1024,
+            1536
+          ],
+          "output_sha256": "2f6deef6bea7f676d8847e547272654b5d1317e81091052fb9725f74890491c9",
+          "baseline_batch_invariance": "FAIL",
+          "rows": [
+            {
+              "batch_size": 1,
+              "prefill_speed_vs_baseline_pct": "+15.26%",
+              "decode_throughput_vs_baseline_pct": "+19.35%",
+              "end_to_end_throughput_vs_baseline_pct": "+19.15%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 256,
+              "prefill_speed_vs_baseline_pct": "+7.64%",
+              "decode_throughput_vs_baseline_pct": "+10.83%",
+              "end_to_end_throughput_vs_baseline_pct": "+9.02%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "FAIL"
+            },
+            {
+              "batch_size": 512,
+              "prefill_speed_vs_baseline_pct": "+7.95%",
+              "decode_throughput_vs_baseline_pct": "+9.61%",
+              "end_to_end_throughput_vs_baseline_pct": "+8.58%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 1024,
+              "prefill_speed_vs_baseline_pct": "+7.90%",
+              "decode_throughput_vs_baseline_pct": "+0.33%",
+              "end_to_end_throughput_vs_baseline_pct": "+5.26%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "FAIL"
+            },
+            {
+              "batch_size": 1536,
+              "prefill_speed_vs_baseline_pct": "+7.64%",
+              "decode_throughput_vs_baseline_pct": "+2.98%",
+              "end_to_end_throughput_vs_baseline_pct": "+6.12%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "FAIL"
+            }
+          ]
+        },
+        {
+          "model": "Llama-3.3-70B-Instruct",
+          "date": "2026-12-24",
+          "prompt_tokens": 512,
+          "output_tokens": 128,
+          "checks_passed": "21/21",
+          "batch_invariance": "7/7 PASS",
+          "batch_sizes": [
+            1,
+            32,
+            64,
+            128,
+            256,
+            384,
+            512
+          ],
+          "output_sha256": "a9fd5ae5ef6c0494ae5fde8d63dca06bebd0defb8cc3bf9909d1faa36a703121",
+          "baseline_batch_invariance": "FAIL",
+          "rows": [
+            {
+              "batch_size": 1,
+              "prefill_speed_vs_baseline_pct": "+10.05%",
+              "decode_throughput_vs_baseline_pct": "+2.15%",
+              "end_to_end_throughput_vs_baseline_pct": "+2.38%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 32,
+              "prefill_speed_vs_baseline_pct": "+0.71%",
+              "decode_throughput_vs_baseline_pct": "+17.93%",
+              "end_to_end_throughput_vs_baseline_pct": "+11.13%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 64,
+              "prefill_speed_vs_baseline_pct": "+5.30%",
+              "decode_throughput_vs_baseline_pct": "+3.33%",
+              "end_to_end_throughput_vs_baseline_pct": "+4.28%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 128,
+              "prefill_speed_vs_baseline_pct": "+6.74%",
+              "decode_throughput_vs_baseline_pct": "+0.05%",
+              "end_to_end_throughput_vs_baseline_pct": "+3.97%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 256,
+              "prefill_speed_vs_baseline_pct": "+6.25%",
+              "decode_throughput_vs_baseline_pct": "+3.79%",
+              "end_to_end_throughput_vs_baseline_pct": "+5.44%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 384,
+              "prefill_speed_vs_baseline_pct": "+7.07%",
+              "decode_throughput_vs_baseline_pct": "+3.92%",
+              "end_to_end_throughput_vs_baseline_pct": "+6.06%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            },
+            {
+              "batch_size": 512,
+              "prefill_speed_vs_baseline_pct": "+7.30%",
+              "decode_throughput_vs_baseline_pct": "+7.95%",
+              "end_to_end_throughput_vs_baseline_pct": "+7.51%",
+              "idemcore_batch_invariance": "PASS",
+              "baseline_run_to_run_identical": "PASS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "front": 2,
+      "title": "32K-128K long-context cross-vendor bit-exactness",
+      "results": [
+        {
+          "model": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+          "hardware_pair": "AWS NVIDIA L40S <-> AMD MI300X",
+          "date": "2026-12-25",
+          "output_tokens": 128,
+          "cross_vendor_bit_exact": "4/4",
+          "tokens_equal": "512/512",
+          "run_to_run": "4/4",
+          "batch_invariance": "3/3 PASS",
+          "status": "PASS",
+          "verdict": "BIT-EXACT",
+          "cases": [
+            {
+              "context_tokens": 32768,
+              "output_sha256": "2ffa235278105c6093c8143dae0d596c3613aadcc325a6114a642785490a5315",
+              "identical_across_vendors": true,
+              "run_to_run_identical_both": true
+            },
+            {
+              "context_tokens": 65536,
+              "output_sha256": "0f8434e78aac22b85ffc6357d8ddda9958fc854e1c6f4373271f0135b3f0a7a6",
+              "identical_across_vendors": true,
+              "run_to_run_identical_both": true
+            },
+            {
+              "context_tokens": 98304,
+              "output_sha256": "53b83a2c158f8d52a341838be1e0510f0b6b52fd69a1b8db59b142d85c16f051",
+              "identical_across_vendors": true,
+              "run_to_run_identical_both": true
+            },
+            {
+              "context_tokens": 130048,
+              "output_sha256": "32ecc25b2a0b099bcc7ccdff7784184ed78b616e1e7e5febbb36d3167ccd9e29",
+              "identical_across_vendors": true,
+              "run_to_run_identical_both": true
+            }
+          ],
+          "batch_invariance_checks": [
+            {
+              "case": "L32768_B4",
+              "batch_size": 4,
+              "context_tokens": 32768,
+              "result": "PASS"
+            },
+            {
+              "case": "L65536_B2",
+              "batch_size": 2,
+              "context_tokens": 65536,
+              "result": "PASS"
+            },
+            {
+              "case": "L65536_B4",
+              "batch_size": 4,
+              "context_tokens": 65536,
+              "result": "PASS"
+            }
+          ]
+        },
+        {
+          "model": "meta-llama/Llama-3.3-70B-Instruct",
+          "hardware_pair": "AMD MI300X <-> NVIDIA H200 SXM",
+          "date": "2026-12-25",
+          "output_tokens": 128,
+          "cross_vendor_bit_exact": "5/5",
+          "run_to_run": "5/5 on each chip",
+          "batch_invariance": "3/3 PASS on each chip",
+          "status": "PASS",
+          "verdict": "BIT-EXACT",
+          "cases": [
+            {
+              "context_tokens": 512,
+              "output_sha256": "57376ccb1472c7022e24479be39c95bf512408755042c9a0561c4d0a70efb253",
+              "identical_across_vendors": true,
+              "run_to_run_identical_both": true
+            },
+            {
+              "context_tokens": 32768,
+              "output_sha256": "f6a8e59383a6cd014237d30d2dd5717a320546125e6dd5ab6d7887ccf939aa36",
+              "identical_across_vendors": true,
+              "run_to_run_identical_both": true
+            },
+            {
+              "context_tokens": 65536,
+              "output_sha256": "aef8881231d1354357451d8713fb0c280cafaa5b5a9bbc15172c314f51948bff",
+              "identical_across_vendors": true,
+              "run_to_run_identical_both": true
+            },
+            {
+              "context_tokens": 98304,
+              "output_sha256": "bb126649897873117d6b78ea10bd2b782a15692f7d8b24e650b18468c8c37d9a",
+              "identical_across_vendors": true,
+              "run_to_run_identical_both": true
+            },
+            {
+              "context_tokens": 130048,
+              "output_sha256": "097f0d5d53778e87b951d0d69a01a2d455539ebc41a868c62120b7b43df3a02c",
+              "identical_across_vendors": true,
+              "run_to_run_identical_both": true
+            }
+          ],
+          "batch_invariance_checks": [
+            {
+              "case": "L512_B4",
+              "batch_size": 4,
+              "context_tokens": 512,
+              "result": "PASS",
+              "first_sequence_identical_across_vendors": true,
+              "all_sequences_identical_across_vendors": true
+            },
+            {
+              "case": "L32768_B4",
+              "batch_size": 4,
+              "context_tokens": 32768,
+              "result": "PASS",
+              "first_sequence_identical_across_vendors": true,
+              "all_sequences_identical_across_vendors": false
+            },
+            {
+              "case": "L65536_B2",
+              "batch_size": 2,
+              "context_tokens": 65536,
+              "result": "PASS",
+              "first_sequence_identical_across_vendors": true,
+              "all_sequences_identical_across_vendors": false
+            }
+          ],
+          "batch_invariance_definition": "Batch-invariance passes when the first sequence of the batch matches the single-request output at the same context length.",
+          "scope_note": "Single-request outputs are identical across vendors at all 5 context lengths, and the first sequence of each batch is identical across vendors in all 3 batch checks. The other sequences in the batch are identical across vendors at L512_B4 but not at L32768_B4 or L65536_B2."
+        }
+      ]
+    },
+    {
+      "front": 3,
+      "title": "NVIDIA H200 Mixtral-8x7B single-GPU and multi-GPU TP=2/4/8",
+      "model": "Mixtral-8x7B-Instruct-v0.1",
+      "hardware": "NVIDIA H200",
+      "date": "2026-12-24",
+      "output_tokens": 128,
+      "single_gpu": {
+        "tensor_parallel": 1,
+        "run_to_run": "12/12",
+        "within_batch": "4/4",
+        "cross_batch": "6/6",
+        "batch_invariance": "100% PASS",
+        "wins": {
+          "TRT-LLM 1.3.0 FP8": "12/12",
+          "SGLang FP8 deterministic": "12/12",
+          "SGLang FP8 default": "8/12"
+        },
+        "rows": [
+          {
+            "case": "canon B=1",
+            "batch_size": 1,
+            "context_tokens": 512,
+            "vs_trt_llm_1_3_0_fp8_pct": "+10.2%",
+            "vs_sglang_fp8_deterministic_pct": "+124.6%",
+            "vs_sglang_fp8_default_pct": "+7.8%",
+            "run_to_run": "PASS",
+            "output_sha256": "41accc813f9e97f2a51156f6b9e18944912979175c952e69d9d6b06ef2020e2f"
+          },
+          {
+            "case": "canon B=4",
+            "batch_size": 4,
+            "context_tokens": 512,
+            "vs_trt_llm_1_3_0_fp8_pct": "+3.4%",
+            "vs_sglang_fp8_deterministic_pct": "+74.5%",
+            "vs_sglang_fp8_default_pct": "-18.9%",
+            "run_to_run": "PASS",
+            "output_sha256": "41accc813f9e97f2a51156f6b9e18944912979175c952e69d9d6b06ef2020e2f"
+          },
+          {
+            "case": "canon B=8",
+            "batch_size": 8,
+            "context_tokens": 512,
+            "vs_trt_llm_1_3_0_fp8_pct": "+1.2%",
+            "vs_sglang_fp8_deterministic_pct": "+75.5%",
+            "vs_sglang_fp8_default_pct": "-22.8%",
+            "run_to_run": "PASS",
+            "output_sha256": "41accc813f9e97f2a51156f6b9e18944912979175c952e69d9d6b06ef2020e2f"
+          },
+          {
+            "case": "canon B=32",
+            "batch_size": 32,
+            "context_tokens": 512,
+            "vs_trt_llm_1_3_0_fp8_pct": "+14.1%",
+            "vs_sglang_fp8_deterministic_pct": "+92.7%",
+            "vs_sglang_fp8_default_pct": "-24.0%",
+            "run_to_run": "PASS",
+            "output_sha256": "41accc813f9e97f2a51156f6b9e18944912979175c952e69d9d6b06ef2020e2f"
+          },
+          {
+            "case": "L2048_B1",
+            "batch_size": 1,
+            "context_tokens": 2048,
+            "vs_trt_llm_1_3_0_fp8_pct": "+11.7%",
+            "vs_sglang_fp8_deterministic_pct": "+137.0%",
+            "vs_sglang_fp8_default_pct": "+8.0%",
+            "run_to_run": "PASS",
+            "output_sha256": "90e004b89f56c50a9d5d2ffbe44b38c009955bfec1ffb7cbf6cc7a712d4ca9c8"
+          },
+          {
+            "case": "L4096_B1",
+            "batch_size": 1,
+            "context_tokens": 4096,
+            "vs_trt_llm_1_3_0_fp8_pct": "+12.6%",
+            "vs_sglang_fp8_deterministic_pct": "+151.0%",
+            "vs_sglang_fp8_default_pct": "+7.9%",
+            "run_to_run": "PASS",
+            "output_sha256": "6078bdebaa022eef18875afb033fc41f4ecb105bc70f0caae2727858ef227eb6"
+          },
+          {
+            "case": "L8192_B1",
+            "batch_size": 1,
+            "context_tokens": 8192,
+            "vs_trt_llm_1_3_0_fp8_pct": "+12.4%",
+            "vs_sglang_fp8_deterministic_pct": "+171.1%",
+            "vs_sglang_fp8_default_pct": "+7.5%",
+            "run_to_run": "PASS",
+            "output_sha256": "e9557eb67630764456fc58be2de4cea7e5d0ac4c90ad495cb5288ddf1c9afc5d"
+          },
+          {
+            "case": "L16384_B1",
+            "batch_size": 1,
+            "context_tokens": 16384,
+            "vs_trt_llm_1_3_0_fp8_pct": "+10.8%",
+            "vs_sglang_fp8_deterministic_pct": "+192.1%",
+            "vs_sglang_fp8_default_pct": "+8.6%",
+            "run_to_run": "PASS",
+            "output_sha256": "f13dcfb551b59bf66d1028b6a2799ae01be063bfc5aae2295220cfff71e0c4f2"
+          },
+          {
+            "case": "L32640_B1",
+            "batch_size": 1,
+            "context_tokens": 32640,
+            "vs_trt_llm_1_3_0_fp8_pct": "+9.7%",
+            "vs_sglang_fp8_deterministic_pct": "+188.2%",
+            "vs_sglang_fp8_default_pct": "+7.7%",
+            "run_to_run": "PASS",
+            "output_sha256": "f13dcfb551b59bf66d1028b6a2799ae01be063bfc5aae2295220cfff71e0c4f2"
+          },
+          {
+            "case": "L4096_B4",
+            "batch_size": 4,
+            "context_tokens": 4096,
+            "vs_trt_llm_1_3_0_fp8_pct": "+3.8%",
+            "vs_sglang_fp8_deterministic_pct": "+109.2%",
+            "vs_sglang_fp8_default_pct": "-2.1%",
+            "run_to_run": "PASS",
+            "output_sha256": "6078bdebaa022eef18875afb033fc41f4ecb105bc70f0caae2727858ef227eb6"
+          },
+          {
+            "case": "L4096_B8",
+            "batch_size": 8,
+            "context_tokens": 4096,
+            "vs_trt_llm_1_3_0_fp8_pct": "+0.8%",
+            "vs_sglang_fp8_deterministic_pct": "+109.1%",
+            "vs_sglang_fp8_default_pct": "+0.2%",
+            "run_to_run": "PASS",
+            "output_sha256": "6078bdebaa022eef18875afb033fc41f4ecb105bc70f0caae2727858ef227eb6"
+          },
+          {
+            "case": "L8192_B4",
+            "batch_size": 4,
+            "context_tokens": 8192,
+            "vs_trt_llm_1_3_0_fp8_pct": "+4.8%",
+            "vs_sglang_fp8_deterministic_pct": "+130.7%",
+            "vs_sglang_fp8_default_pct": "+0.1%",
+            "run_to_run": "PASS",
+            "output_sha256": "e9557eb67630764456fc58be2de4cea7e5d0ac4c90ad495cb5288ddf1c9afc5d"
+          }
+        ]
+      },
+      "multi_gpu": {
+        "baseline": "vLLM FP8 (non-batch-invariant)",
+        "run_to_run": "18/18",
+        "within_batch": "12/12",
+        "cross_batch": "15/15",
+        "batch_invariance": "100% PASS",
+        "wins_vs_baseline": {
+          "total": "16/18",
+          "TP=2": "6/6",
+          "TP=4": "6/6",
+          "TP=8": "4/6"
+        },
+        "configurations": [
+          {
+            "tensor_parallel": 2,
+            "gpu_count": 2,
+            "rows": [
+              {
+                "case": "canon B=1",
+                "batch_size": 1,
+                "context_tokens": 512,
+                "vs_vllm_fp8_pct": "+40.7%",
+                "run_to_run": "PASS",
+                "output_sha256": "8ecd83323097484d7b5b21f405d7086b1b82e4b3bdf746485e498a14a08b813e"
+              },
+              {
+                "case": "canon B=4",
+                "batch_size": 4,
+                "context_tokens": 512,
+                "vs_vllm_fp8_pct": "+34.8%",
+                "run_to_run": "PASS",
+                "output_sha256": "8ecd83323097484d7b5b21f405d7086b1b82e4b3bdf746485e498a14a08b813e"
+              },
+              {
+                "case": "canon B=8",
+                "batch_size": 8,
+                "context_tokens": 512,
+                "vs_vllm_fp8_pct": "+21.1%",
+                "run_to_run": "PASS",
+                "output_sha256": "8ecd83323097484d7b5b21f405d7086b1b82e4b3bdf746485e498a14a08b813e"
+              },
+              {
+                "case": "canon B=32",
+                "batch_size": 32,
+                "context_tokens": 512,
+                "vs_vllm_fp8_pct": "+0.9%",
+                "run_to_run": "PASS",
+                "output_sha256": "8ecd83323097484d7b5b21f405d7086b1b82e4b3bdf746485e498a14a08b813e"
+              },
+              {
+                "case": "L4096_B4",
+                "batch_size": 4,
+                "context_tokens": 4096,
+                "vs_vllm_fp8_pct": "+15.8%",
+                "run_to_run": "PASS",
+                "output_sha256": "e5e99c50e427f0a5eeaa4baa44fc5a2728b6dc068a7e8b8b36acb4620fe09785"
+              },
+              {
+                "case": "L8192_B4",
+                "batch_size": 4,
+                "context_tokens": 8192,
+                "vs_vllm_fp8_pct": "+12.8%",
+                "run_to_run": "PASS",
+                "output_sha256": "1cb80023ca70334ed0df8ca5eb0b65294afa8bb67a50501f7d74d8853cc81dad"
+              }
+            ]
+          },
+          {
+            "tensor_parallel": 4,
+            "gpu_count": 4,
+            "rows": [
+              {
+                "case": "canon B=1",
+                "batch_size": 1,
+                "context_tokens": 512,
+                "vs_vllm_fp8_pct": "+28.0%",
+                "run_to_run": "PASS",
+                "output_sha256": "ddd4690274a9ce2a40834306a30c08805b387e9a9dcbe4cce2aaad4248804ceb"
+              },
+              {
+                "case": "canon B=4",
+                "batch_size": 4,
+                "context_tokens": 512,
+                "vs_vllm_fp8_pct": "+32.0%",
+                "run_to_run": "PASS",
+                "output_sha256": "ddd4690274a9ce2a40834306a30c08805b387e9a9dcbe4cce2aaad4248804ceb"
+              },
+              {
+                "case": "canon B=8",
+                "batch_size": 8,
+                "context_tokens": 512,
+                "vs_vllm_fp8_pct": "+20.1%",
+                "run_to_run": "PASS",
+                "output_sha256": "ddd4690274a9ce2a40834306a30c08805b387e9a9dcbe4cce2aaad4248804ceb"
+              },
+              {
+                "case": "canon B=32",
+                "batch_size": 32,
+                "context_tokens": 512,
+                "vs_vllm_fp8_pct": "+9.7%",
+                "run_to_run": "PASS",
+                "output_sha256": "ddd4690274a9ce2a40834306a30c08805b387e9a9dcbe4cce2aaad4248804ceb"
+              },
+              {
+                "case": "L4096_B4",
+                "batch_size": 4,
+                "context_tokens": 4096,
+                "vs_vllm_fp8_pct": "+12.5%",
+                "run_to_run": "PASS",
+                "output_sha256": "99f1ba0258db4dd8398b077710a52fe403f9b1caae436203c3a9a6de22ae9d5f"
+              },
+              {
+                "case": "L8192_B4",
+                "batch_size": 4,
+                "context_tokens": 8192,
+                "vs_vllm_fp8_pct": "+6.3%",
+                "run_to_run": "PASS",
+                "output_sha256": "181481102e91f04f60a984d2a6f0ff70c3eba489963f6d6ed17fd7dd3680a161"
+              }
+            ]
+          },
+          {
+            "tensor_parallel": 8,
+            "gpu_count": 8,
+            "rows": [
+              {
+                "case": "canon B=1",
+                "batch_size": 1,
+                "context_tokens": 512,
+                "vs_vllm_fp8_pct": "+19.8%",
+                "run_to_run": "PASS",
+                "output_sha256": "998857e1974b7a5d76123b29bc699749effa46cc9693066075710f8e890d1694"
+              },
+              {
+                "case": "canon B=4",
+                "batch_size": 4,
+                "context_tokens": 512,
+                "vs_vllm_fp8_pct": "+24.5%",
+                "run_to_run": "PASS",
+                "output_sha256": "998857e1974b7a5d76123b29bc699749effa46cc9693066075710f8e890d1694"
+              },
+              {
+                "case": "canon B=8",
+                "batch_size": 8,
+                "context_tokens": 512,
+                "vs_vllm_fp8_pct": "+14.3%",
+                "run_to_run": "PASS",
+                "output_sha256": "998857e1974b7a5d76123b29bc699749effa46cc9693066075710f8e890d1694"
+              },
+              {
+                "case": "canon B=32",
+                "batch_size": 32,
+                "context_tokens": 512,
+                "vs_vllm_fp8_pct": "-8.9%",
+                "run_to_run": "PASS",
+                "output_sha256": "998857e1974b7a5d76123b29bc699749effa46cc9693066075710f8e890d1694"
+              },
+              {
+                "case": "L4096_B4",
+                "batch_size": 4,
+                "context_tokens": 4096,
+                "vs_vllm_fp8_pct": "+3.6%",
+                "run_to_run": "PASS",
+                "output_sha256": "e5e99c50e427f0a5eeaa4baa44fc5a2728b6dc068a7e8b8b36acb4620fe09785"
+              },
+              {
+                "case": "L8192_B4",
+                "batch_size": 4,
+                "context_tokens": 8192,
+                "vs_vllm_fp8_pct": "-2.7%",
+                "run_to_run": "PASS",
+                "output_sha256": "181481102e91f04f60a984d2a6f0ff70c3eba489963f6d6ed17fd7dd3680a161"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

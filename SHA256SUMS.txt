@@ -1,0 +1,3 @@
+246f9415323075ba455f3ed2708954480a72020d3508696e7d20bd2c30c49bea  data/benchmarks-3-fronts-level-b.json
+cd06b98ee4a2c32e849ce02d9d812fd5b93cb6cbe23f6be67a732aa52ccccf6e  verify_benchmarks.py
+d3c990e1376dd6f92e5a038f5e7b7c41938dd6543c2c5bffffaf13c9bcea466b  verify.sh
