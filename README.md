@@ -33,13 +33,53 @@ git clone https://github.com/idemcore/benchmarks.git && cd benchmarks && ./verif
 
 Requirements: a POSIX shell, `sha256sum` (or `shasum` on macOS) and Python 3. No network access and no third-party packages are needed.
 
-`verify.sh` runs `sha256sum -c SHA256SUMS.txt` and then `python3 verify_benchmarks.py`. The Python checker re-checks `SHA256SUMS.txt` with `hashlib`, confirms that the dataset matches its published SHA-256 (`246f9415323075ba455f3ed2708954480a72020d3508696e7d20bd2c30c49bea`, 26,983 bytes), validates the JSON structure and field formats, and prints one line per check. A successful run ends with:
+`verify.sh` runs `sha256sum -c SHA256SUMS.txt` and then `python3 verify_benchmarks.py`. The Python checker re-checks `SHA256SUMS.txt` with `hashlib`, confirms that the dataset matches its published SHA-256 (`4eb8f99a523f390ea8c76cae447b6178e770709ffcc95998453dde6abd06309f`, 30,725 bytes), validates the JSON structure and field formats, and prints one line per check. A successful run ends with:
 
 ```
 BENCHMARKS VERIFICATION: PASS
 ```
 
 Any mismatch ends with `BENCHMARKS VERIFICATION: FAIL`, lists the exact errors, and exits with a non-zero status.
+
+## Methodology & Hash Scope (v0.1.1)
+
+Release v0.1.1 adds the top-level `methodology_notes` object to `data/benchmarks-3-fronts-level-b.json` and this section. No measurement, ratio, verdict, model entry or `output_sha256` value changed relative to v0.1.0. The v0.1.0 release and its tag stay intact; the dataset published in v0.1.0 had SHA-256 `246f9415323075ba455f3ed2708954480a72020d3508696e7d20bd2c30c49bea` (26,983 bytes). The schema identifier stays `idemcore.benchmarks.three-fronts.level-b.v1`.
+
+### `output_sha256` convention
+
+Each `output_sha256` is the SHA-256 of the list of 128 greedy output token IDs generated at B=1 (greedy decoding, 128 generated tokens per request).
+
+### Why Llama-3.1-8B-Instruct and Llama-3.3-70B-Instruct share one digest in Front 1
+
+In Front 1, both `Llama-3.1-8B-Instruct` and `Llama-3.3-70B-Instruct` report `output_sha256` `a9fd5ae5ef6c0494ae5fde8d63dca06bebd0defb8cc3bf9909d1faa36a703121`. This was verified on the source artifacts; it is not a mapping error and not a duplicate model run.
+
+- The two models are architecturally distinct: Llama-3.1-8B-Instruct has 32 layers with hidden size 4096, and Llama-3.3-70B-Instruct has 80 layers with hidden size 8192. Their load times, KV-cache footprints and decode speeds are distinct, and each model has its own measured rows.
+- Front 1 uses a fixed repeating synthetic 512-token throughput prompt. Under greedy decoding (`temperature=0`), both models, and the baseline vLLM 0.33.0 FP8 runs of both models, continue repeating that sequence for the 128 output tokens.
+- Both models share the Llama-3 128K tokenizer, so both produce the same 128 output token IDs and therefore the same SHA-256.
+- `Mixtral-8x7B-Instruct-v0.1` uses a different tokenizer and produces a distinct digest in Front 1: `2f6deef6bea7f676d8847e547272654b5d1317e81091052fb9725f74890491c9`.
+
+### Front 2 contrast
+
+Front 2 uses non-repeating prompts, so Llama-3.1-8B-Instruct and Llama-3.3-70B-Instruct produce distinct `output_sha256` values there, and none of them equals the shared Front 1 digest.
+
+| Model | Vendor pair | Context tokens | `output_sha256` |
+| --- | --- | --- | --- |
+| Llama-3.1-8B-Instruct | AWS NVIDIA L40S <-> AMD MI300X | 32,768 | `2ffa235278105c6093c8143dae0d596c3613aadcc325a6114a642785490a5315` |
+| Llama-3.1-8B-Instruct | AWS NVIDIA L40S <-> AMD MI300X | 65,536 | `0f8434e78aac22b85ffc6357d8ddda9958fc854e1c6f4373271f0135b3f0a7a6` |
+| Llama-3.1-8B-Instruct | AWS NVIDIA L40S <-> AMD MI300X | 98,304 | `53b83a2c158f8d52a341838be1e0510f0b6b52fd69a1b8db59b142d85c16f051` |
+| Llama-3.1-8B-Instruct | AWS NVIDIA L40S <-> AMD MI300X | 130,048 | `32ecc25b2a0b099bcc7ccdff7784184ed78b616e1e7e5febbb36d3167ccd9e29` |
+| Llama-3.3-70B-Instruct | AMD MI300X <-> NVIDIA H200 SXM | 512 | `57376ccb1472c7022e24479be39c95bf512408755042c9a0561c4d0a70efb253` |
+| Llama-3.3-70B-Instruct | AMD MI300X <-> NVIDIA H200 SXM | 32,768 | `f6a8e59383a6cd014237d30d2dd5717a320546125e6dd5ab6d7887ccf939aa36` |
+| Llama-3.3-70B-Instruct | AMD MI300X <-> NVIDIA H200 SXM | 65,536 | `aef8881231d1354357451d8713fb0c280cafaa5b5a9bbc15172c314f51948bff` |
+| Llama-3.3-70B-Instruct | AMD MI300X <-> NVIDIA H200 SXM | 98,304 | `bb126649897873117d6b78ea10bd2b782a15692f7d8b24e650b18468c8c37d9a` |
+| Llama-3.3-70B-Instruct | AMD MI300X <-> NVIDIA H200 SXM | 130,048 | `097f0d5d53778e87b951d0d69a01a2d455539ebc41a868c62120b7b43df3a02c` |
+
+### Two verification tiers
+
+| Tier | Name | What it covers |
+| --- | --- | --- |
+| Tier 1 | Dataset integrity (`./verify.sh`) | Offline verification of the published JSON, the SHA-256 manifest and the structural consistency of every front, including the `methodology_notes` digests. It does not re-run GPU inference. |
+| Tier 2 | Independent GPU reproduction | Technical partner evaluation package under NDA. |
 
 ## Front 2 cross-vendor scope
 

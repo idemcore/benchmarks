@@ -13,6 +13,8 @@ Checks:
      70B (AMD MI300X <-> NVIDIA H200 SXM), including the documented 70B
      batch-scope caveat.
   5. Front 1 and Front 3 summary consistency.
+  6. methodology_notes (added in v0.1.1): structure, and agreement of every
+     digest quoted in the notes with the measured values in fronts.
 
 Exit code 0 with "BENCHMARKS VERIFICATION: PASS", otherwise non-zero with
 "BENCHMARKS VERIFICATION: FAIL" and the exact errors.
@@ -26,8 +28,8 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SUMS = "SHA256SUMS.txt"
 DATA = "data/benchmarks-3-fronts-level-b.json"
-DATA_SHA256 = "246f9415323075ba455f3ed2708954480a72020d3508696e7d20bd2c30c49bea"
-DATA_BYTES = 26983
+DATA_SHA256 = "4eb8f99a523f390ea8c76cae447b6178e770709ffcc95998453dde6abd06309f"
+DATA_BYTES = 30725
 SCHEMA = "idemcore.benchmarks.three-fronts.level-b.v1"
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -359,11 +361,64 @@ def check_front3(f):
            + ", ".join(notes) + ")" if not problems else "; ".join(problems))
 
 
+
+def check_methodology(d):
+    n = d.get("methodology_notes") if isinstance(d, dict) else None
+    if not isinstance(n, dict):
+        record("methodology_notes (v0.1.1)", False, "methodology_notes is missing or not an object")
+        return
+    problems = []
+    for key in ("release", "scope", "output_digest_convention", "front_1_shared_digest",
+                "front_2_contrast", "verification_tiers"):
+        if key not in n:
+            problems.append(f"methodology_notes.{key} is missing")
+    if n.get("release") != "v0.1.1":
+        problems.append(f"methodology_notes.release is {n.get('release')!r}, expected 'v0.1.1'")
+    fronts = d.get("fronts")
+    try:
+        f1 = {r.get("model"): r.get("output_sha256") for r in fronts[0]["results"]}
+        shared_note = n["front_1_shared_digest"]
+        shared = shared_note.get("shared_digest")
+        for model in ("Llama-3.1-8B-Instruct", "Llama-3.3-70B-Instruct"):
+            if f1.get(model) != shared:
+                problems.append(f"Front 1 {model} output_sha256 differs from methodology_notes shared_digest")
+        if shared_note.get("models") != ["Llama-3.1-8B-Instruct", "Llama-3.3-70B-Instruct"]:
+            problems.append("methodology_notes front_1_shared_digest.models is unexpected")
+        mix = f1.get("Mixtral-8x7B-Instruct-v0.1")
+        if mix == shared or mix not in str(shared_note.get("mixtral", "")):
+            problems.append("Mixtral-8x7B-Instruct-v0.1 Front 1 digest is not distinct or not quoted in the notes")
+        if shared not in str(shared_note.get("explanation", "")):
+            problems.append("shared Front 1 digest is not quoted in the notes explanation")
+        contrast = n["front_2_contrast"]
+        f2 = fronts[1]["results"]
+        seen = []
+        for key, res in (("llama_3_1_8b_instruct", f2[0]), ("llama_3_3_70b_instruct", f2[1])):
+            quoted = contrast[key].get("digests_by_context_tokens")
+            measured = {str(c.get("context_tokens")): c.get("output_sha256") for c in res.get("cases", [])}
+            if quoted != measured:
+                problems.append(f"methodology_notes Front 2 {key} digests differ from the measured Front 2 cases")
+            if contrast[key].get("model") != res.get("model"):
+                problems.append(f"methodology_notes Front 2 {key} model name differs")
+            seen += list(measured.values())
+        if shared in seen or len(set(seen)) != len(seen):
+            problems.append("Front 2 digests are not all distinct from each other and from the shared Front 1 digest")
+        tiers = n["verification_tiers"]
+        for key in ("tier_1_dataset_integrity", "tier_2_independent_gpu_reproduction"):
+            if not isinstance(tiers.get(key), str) or not tiers.get(key):
+                problems.append(f"methodology_notes.verification_tiers.{key} is missing")
+    except Exception as exc:  # noqa: BLE001
+        problems.append(f"unexpected methodology_notes structure: {exc!r}")
+    record("methodology_notes (v0.1.1)", not problems,
+           "release v0.1.1; shared Front 1 digest, Mixtral digest and all 9 Front 2 digests agree with the measured values; both verification tiers present"
+           if not problems else "; ".join(problems))
+
+
 def main():
     check_sums()
     d = check_dataset_pin()
     if d is not None:
         check_structure(d)
+        check_methodology(d)
         fronts = d.get("fronts") if isinstance(d, dict) else None
         if isinstance(fronts, list) and len(fronts) == 3 and all(isinstance(x, dict) for x in fronts):
             try:
