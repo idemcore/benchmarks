@@ -1,0 +1,64 @@
+{
+  "schema": "idemcore.benchmarks.glm-5.3-flash-mxfp4.level-b.v1",
+  "disclosure_level": "B",
+  "pages": ["https://idemcore.net/benchmarks", "https://idemcore.net/vi/benchmarks"],
+  "product": "Idemcore",
+  "model": "OneNexus/GLM-5.3-Flash-MXFP4",
+  "model_revision": "880fe3b301de033fb497c412af394a5bb976098f",
+  "hardware": "AMD Instinct MI300X",
+  "baseline": "Stock SGLang 1.0.1",
+  "measurement_date": "2026-12-26",
+  "ratio_convention": "Relative speed of Idemcore versus Stock SGLang 1.0.1 on the same AMD Instinct MI300X. Decode and end-to-end figures are speed ratios: 100% (1.00x) means equal speed, below 100% means Idemcore is slower. TTFT figures are time ratios: below 1.00x means Idemcore has a lower (faster) TTFT, above 1.00x means a higher TTFT. Only relative ratios are published.",
+  "pinned_manifest": {
+    "file": "gsm8k_200_manifest.json",
+    "sha256": "763335182a92d59fe8dcd15bf052da8e1800e54d68bd28528f711a9f5cbf3dce",
+    "dataset": "openai/gsm8k",
+    "config": "main",
+    "split": "test",
+    "items_in_manifest": 200,
+    "items_evaluated": 50,
+    "selection": "first 50 items of the manifest, matched prompts and greedy decoding for both systems"
+  },
+  "quality": {
+    "benchmark": "GSM8K",
+    "decoding": "greedy, 1-shot",
+    "n": 50,
+    "stock_sglang_1_0_1": {
+      "correct": 49,
+      "total": 50,
+      "accuracy": "98.0%",
+      "results_sha256": "f6db0977df869f2bcf6700c6d0f0bf0a2358cc9c4b94f5d748928dda6686e6ff"
+    },
+    "idemcore": {
+      "correct": 48,
+      "total": 50,
+      "accuracy": "96.0%",
+      "results_sha256": "5bc69aa5243de7f1612e32b5564eae7168fe23619b0d377a5869397eb03561ca"
+    },
+    "delta_pp": -2.0,
+    "single_item_difference_index": 37,
+    "verdict": "PASS",
+    "note": "The two runs differ on one item, idx=37 (gold answer 2; Stock SGLang 1.0.1 answered 2, Idemcore answered 0). At N=50 one item equals 2 percentage points. The result is reported as measured and was not adjusted."
+  },
+  "determinism": {
+    "batch_invariance_c1_vs_c4": {
+      "stock_sglang_1_0_1": {"result": "FAIL", "passed": "0/4"},
+      "idemcore": {"result": "PASS", "passed": "4/4"}
+    },
+    "run_to_run_repeatability_c1": {
+      "stock_sglang_1_0_1": {"result": "FAIL", "passed": "2/4"},
+      "idemcore": {"result": "PASS", "passed": "4/4"}
+    }
+  },
+  "relative_speed": [
+    {"metric": "c=1 decode", "kind": "speed ratio", "idemcore_vs_stock": "96.6%", "ratio": "0.97x"},
+    {"metric": "c=1 TTFT", "kind": "time ratio", "idemcore_vs_stock": "0.93x", "note": "7.1% lower TTFT"},
+    {"metric": "c=4 aggregate decode", "kind": "speed ratio", "idemcore_vs_stock": "100.1%", "ratio": "1.00x"},
+    {"metric": "c=4 per-request decode", "kind": "speed ratio", "idemcore_vs_stock": "96.1%", "ratio": "0.96x"},
+    {"metric": "c=4 TTFT", "kind": "time ratio", "idemcore_vs_stock": "1.05x", "note": "4.8% higher TTFT"},
+    {"metric": "end-to-end GSM8K N=50 aggregate", "kind": "speed ratio", "idemcore_vs_stock": "94.3%", "ratio": "0.94x"}
+  ],
+  "per_item_results_file": "gsm8k-n50-items-level-b.json",
+  "scope": "Single-vendor measurement on AMD Instinct MI300X against Stock SGLang 1.0.1. A cross-vendor NVIDIA comparison has not yet been run for this model.",
+  "verification": "Run ./verify.sh in this directory. It checks SHA256SUMS.txt, confirms the pinned manifest SHA-256, recomputes both GSM8K results_sha256 values from the published per-item rows, recounts correct answers, and checks that the summary agrees with the per-item file. It verifies the integrity and internal consistency of the published evidence; it does not re-run GPU inference. Independent reruns on the same model revision, hardware and baseline can be compared against the published digests, and challenges to any figure are welcome."
+}

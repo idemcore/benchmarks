@@ -121,3 +121,7 @@ The layout is extensible. Later verified waves, for example cross-vendor mixture
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
+
+## Evidence bundle: OneNexus/GLM-5.3-Flash-MXFP4 on AMD Instinct MI300X (2026-12-26)
+
+A separate Level-B evidence bundle for `OneNexus/GLM-5.3-Flash-MXFP4` (revision `880fe3b301de033fb497c412af394a5bb976098f`) on AMD Instinct MI300X, compared with Stock SGLang 1.0.1, is published in [`evidence/glm-5.3-flash-mxfp4-mi300x-2026-12-26/`](evidence/glm-5.3-flash-mxfp4-mi300x-2026-12-26/README.md). It includes the pinned GSM8K manifest, the per-item GSM8K N=50 rows, the Level-B summary, its own `SHA256SUMS.txt` and an offline `./verify.sh`. The v0.1.0 to v0.2.0 files, `SHA256SUMS.txt` and tags of this repository are unchanged.
