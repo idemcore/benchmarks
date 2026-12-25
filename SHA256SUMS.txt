@@ -1,3 +1,4 @@
 4697620226e450855d23c2a337023f70cdd92b4f4900d804a795b62d63f2c65c  data/benchmarks-3-fronts-level-b.json
 76f9f0681321942c33310a50c54e5a9ffe56a459bde72881cc47c5e235948a11  verify_benchmarks.py
 d3c990e1376dd6f92e5a038f5e7b7c41938dd6543c2c5bffffaf13c9bcea466b  verify.sh
+b36d30e68eb88496efc17cea0c8802f50505c24a5d93f56e29a57d43a317fe4c  data/benchmarks-cross-vendor-level-b-v0.2.0.json
